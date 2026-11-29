@@ -5,3 +5,43 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var
 @media(max-width:720px){.wrap,.header{width:calc(100% - 36px)}.header{height:72px}.desktop,.nav-cta{display:none}.menu{display:block}.mobile-nav{display:flex;position:absolute;z-index:19;top:72px;left:0;right:0;background:#090d14;border-bottom:1px solid #1d2b3d;flex-direction:column;padding:0 18px;max-height:0;overflow:hidden;transition:max-height .3s,padding .3s}.mobile-nav.open{max-height:350px;padding:12px 18px 20px}.mobile-nav a{padding:12px 4px;border-bottom:1px solid #1b2634;font-size:14px}.mobile-nav a:last-child{color:#75a6ff;border:0}.hero{display:flex;flex-direction:column;align-items:stretch;padding-top:50px;min-height:unset;gap:0}.hero-copy{padding-bottom:0}.hero h1{font-size:clamp(45px,13vw,65px)}.hero-copy>p{font-size:14px}.hero-art{height:365px;margin-top:8px}.orbit-a{width:310px;height:140px}.orbit-b{width:330px;height:200px}.orbit-c{width:230px;height:230px}.orb{width:160px;height:160px}.n-symbol{transform:scale(.75) rotate(-10deg)}.top-label{top:15px;right:0}.bottom-label{bottom:18px;left:5px;font-size:8px}.hero-line{position:relative;gap:8px;flex-wrap:wrap;margin-top:15px}.hero-line span:nth-child(2){display:none}.capabilities{grid-template-columns:repeat(2,1fr);row-gap:18px;padding:23px 0}.capabilities>div{padding:0 10px;border:0}.capabilities>div:nth-child(odd){padding-left:0}.section{padding-top:78px;padding-bottom:78px}.section-head{display:block;margin-bottom:30px}.section-head h2,.why h2,.closing h2,.contact h2{font-size:clamp(40px,11vw,54px)}.section-head>p{margin-top:20px}.services-grid{grid-template-columns:1fr 1fr;gap:9px}.service{min-height:265px;padding:17px}.service h3{font-size:22px;margin-top:24px}.service p{font-size:11px}.why{padding:78px 0}.why-grid,.contact-grid{grid-template-columns:1fr;gap:40px}.why-copy>p{margin-top:20px}.advantages article{padding:22px 0}.steps{grid-template-columns:1fr;border-top:0}.steps article{display:grid;grid-template-columns:35px 42px 1fr;align-items:center;gap:8px;padding:17px 0;border-bottom:1px solid #263345;border-right:0}.steps article:first-child{padding-left:0}.steps article>div{margin:0;font-size:22px}.steps h3{margin:0;font-size:16px}.steps p{grid-column:3;margin-top:3px}.work-grid{grid-template-columns:1fr;gap:22px}.work-visual{height:270px}.industry-grid{grid-template-columns:1fr}.industry-grid>div:nth-child(odd),.industry-grid>div:nth-child(even){margin:0}.industry-grid>div{padding:18px 4px}.closing{padding:75px 0}.form-row{grid-template-columns:1fr}.footer-top{flex-wrap:wrap;gap:14px}.footer-top p{order:3;width:100%;margin:0}.footer-links{grid-template-columns:repeat(2,1fr);row-gap:30px}.footer-bottom{gap:10px;flex-direction:column}}
 @media(max-width:390px){.services-grid{grid-template-columns:1fr}.actions{gap:8px}.btn{padding:0 14px}.capabilities>div{grid-template-columns:25px 1fr}.capabilities strong{font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* NEXORA IMMERSIVE 3D EXPERIENCE */
+.shell{position:relative;z-index:1}
+.nexora-particle-scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.68}
+.hero-art{perspective:1100px;transform-style:preserve-3d}
+.hero-art .orb{transform:translate3d(var(--pointer-x,0),var(--pointer-y,0),42px);box-shadow:inset -22px -28px 45px #02040a,0 22px 75px #155eef38,0 0 95px #1e63f04d}
+.hero-art .orbit-a{transform:rotate(-24deg) rotateX(14deg) translateZ(20px)}
+.hero-art .orbit-b{transform:rotate(53deg) rotateY(20deg) translateZ(-14px)}
+.hero-art .orbit-c{transform:rotateX(66deg) translateZ(8px)}
+.hero-art .grid-art{transform:rotateX(12deg) translateZ(-24px);transform-origin:center}
+.hero-art .spark{box-shadow:0 0 16px #4388ff88}
+.service,.steps article,.work-grid>article,.advantages article,.industry-grid>div,.capabilities>div{transform-style:preserve-3d;will-change:transform;transition:transform .35s cubic-bezier(.2,.75,.25,1),border-color .25s,background .25s}
+.service{position:relative;isolation:isolate;perspective:900px;box-shadow:0 16px 36px #00000020}
+.service:before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:radial-gradient(circle at var(--shine-x,50%) var(--shine-y,50%),#4388ff25,transparent 58%);transition:opacity .25s}
+.service:hover:before{opacity:1}
+.service h3,.service p,.service .card-top,.service>a{transform:translateZ(13px)}
+.work-visual{transform-style:preserve-3d;perspective:900px}
+.work-visual>*{transform:translateZ(24px)}
+.work-visual .fashion-sphere,.work-visual .product-shape,.work-visual .warm-light{transform:translateZ(55px)}
+.work-grid>article{perspective:1000px}
+.work-grid>article:hover{transform:translateY(-7px) rotateX(2deg)}
+.advantages article,.steps article,.industry-grid>div{transform:perspective(900px) translateZ(0)}
+.advantages article:hover,.steps article:hover,.industry-grid>div:hover{transform:perspective(900px) translateZ(10px);background:linear-gradient(90deg,#4388ff08,transparent)}
+.capabilities>div:hover{transform:perspective(700px) translateZ(9px)}
+.btn{transform-style:preserve-3d}
+.btn:hover{transform:translateY(-3px) rotateX(5deg) translateZ(5px);box-shadow:0 12px 25px #155eef25}
+.js-reveal{opacity:0;transform:translateY(28px) rotateX(3deg);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1)}
+.js-reveal.is-visible{opacity:1;transform:translateY(0) rotateX(0)}
+@media(max-width:720px){
+ .nexora-particle-scene{opacity:.38}
+ .hero-art{perspective:700px}
+ .service,.work-grid>article,.advantages article,.steps article,.industry-grid>div,.capabilities>div{will-change:auto}
+ .service:hover,.work-grid>article:hover,.advantages article:hover,.steps article:hover,.industry-grid>div:hover,.capabilities>div:hover{transform:none}
+ .js-reveal{transform:translateY(18px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .nexora-particle-scene{display:none}
+ .js-reveal{opacity:1;transform:none;transition:none}
+ .service,.work-grid>article,.advantages article,.steps article,.industry-grid>div,.capabilities>div{transform:none!important;transition:none!important}
+}
