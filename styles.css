@@ -10,7 +10,7 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var
 .shell{position:relative;z-index:1}
 .nexora-particle-scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.68}
 .hero-art{perspective:1100px;transform-style:preserve-3d}
-.hero-art .orb{transform:translate3d(var(--pointer-x,0),var(--pointer-y,0),42px);box-shadow:inset -22px -28px 45px #02040a,0 22px 75px #155eef38,0 0 95px #1e63f04d}
+.hero-art .orb{animation:float3d 7s ease-in-out infinite;transform:translate3d(var(--pointer-x,0),var(--pointer-y,0),42px);box-shadow:inset -22px -28px 45px #02040a,0 22px 75px #155eef38,0 0 95px #1e63f04d}
 .hero-art .orbit-a{transform:rotate(-24deg) rotateX(14deg) translateZ(20px)}
 .hero-art .orbit-b{transform:rotate(53deg) rotateY(20deg) translateZ(-14px)}
 .hero-art .orbit-c{transform:rotateX(66deg) translateZ(8px)}
@@ -45,3 +45,9 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var
  .js-reveal{opacity:1;transform:none;transition:none}
  .service,.work-grid>article,.advantages article,.steps article,.industry-grid>div,.capabilities>div{transform:none!important;transition:none!important}
 }
+
+@keyframes float3d{
+  0%,100%{transform:translate3d(var(--pointer-x,0),var(--pointer-y,0),42px)}
+  50%{transform:translate3d(var(--pointer-x,0),calc(var(--pointer-y,0px) - 13px),42px)}
+}
+@media(prefers-reduced-motion:reduce){.hero-art .orb{animation:none}}
