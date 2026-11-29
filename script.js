@@ -97,6 +97,53 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => anchor.addEventLis
     targets.forEach((item) => observer.observe(item));
   }
 
+
+// Procedural 3D metallic sphere rendered directly with WebGL (no library/download).
+(() => {
+ const art=document.querySelector(".hero-art"),canvas=document.querySelector(".hero-webgl-canvas");
+ if(!art||!canvas)return;
+ const gl=canvas.getContext("webgl",{alpha:true,antialias:true,powerPreference:"low-power"});
+ if(!gl)return;
+ const vertex='attribute vec2 position; void main(){gl_Position=vec4(position,0.0,1.0);}';
+ const fragment=[
+ 'precision highp float; uniform vec2 resolution; uniform float time; uniform vec2 pointer;',
+ 'vec3 ry(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}',
+ 'vec3 rx(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}',
+ 'void main(){',
+ 'vec2 uv=(gl_FragCoord.xy-.5*resolution)/min(resolution.x,resolution.y); float radius=.305;',
+ 'vec3 ro=vec3(0.0,0.0,2.6),rd=normalize(vec3(uv,-1.75));',
+ 'float b=dot(ro,rd),c=dot(ro,ro)-radius*radius,h=b*b-c;if(h<0.0)discard;',
+ 'float t=-b-sqrt(h);vec3 p=ro+rd*t,n=normalize(p);',
+ 'n=rx(ry(n,time*.22+pointer.x*.25),-.18+pointer.y*.18);',
+ 'vec3 light=normalize(vec3(-.65,.8,.95)),fill=normalize(vec3(.85,-.3,.5));',
+ 'float diffuse=max(dot(n,light),0.0),rim=pow(1.0-max(dot(n,normalize(-rd)),0.0),2.2);',
+ 'float spec=pow(max(dot(reflect(-light,n),normalize(-rd)),0.0),46.0);',
+ 'float bands=sin((n.y+n.x*.24)*18.0+sin(n.z*8.0+time*.22))*.5+.5;',
+ 'vec3 deep=vec3(.008,.025,.085),blue=vec3(.025,.19,.58),cyan=vec3(.12,.52,.95);',
+ 'vec3 color=mix(deep,blue,smoothstep(-.5,.8,n.y*.7+n.x*.25));',
+ 'color=mix(color,cyan,pow(max(n.x*.45+n.y*.8,0.0),3.0)*.36);',
+ 'color+=vec3(.025,.11,.25)*bands*.15;color*=.38+diffuse*.85+max(dot(n,fill),0.0)*.16;',
+ 'color+=vec3(.24,.58,1.0)*spec*.95;color+=vec3(.04,.28,.75)*rim*.72;',
+ 'float edge=1.0-smoothstep(radius-.006,radius+.003,length(uv));color+=vec3(.13,.42,.95)*edge*.7;',
+ 'float alpha=clamp(.78+rim*.2+edge*.2,0.0,1.0);gl_FragColor=vec4(color*alpha,alpha);}'
+ ].join('\n');
+ const compile=(type,source)=>{const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){gl.deleteShader(shader);return null;}return shader;};
+ const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);if(!vs||!fs)return;
+ const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
+ gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+ const pos=gl.getAttribLocation(program,"position");gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+ const res=gl.getUniformLocation(program,"resolution"),tm=gl.getUniformLocation(program,"time"),ptr=gl.getUniformLocation(program,"pointer");
+ const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches,cursor={x:0,y:0};let start=performance.now(),frame=0,visible=true;
+ const resize=()=>{const r=art.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));gl.viewport(0,0,canvas.width,canvas.height);};
+ const render=now=>{if(!visible)return;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(res,canvas.width,canvas.height);gl.uniform1f(tm,reduce?0:(now-start)/1000);gl.uniform2f(ptr,cursor.x,cursor.y);gl.drawArrays(gl.TRIANGLES,0,6);if(!reduce)frame=requestAnimationFrame(render);};
+ if(window.ResizeObserver){new ResizeObserver(resize).observe(art);}else{window.addEventListener("resize",resize,{passive:true});}
+ art.addEventListener("pointermove",e=>{const r=art.getBoundingClientRect();cursor.x=(e.clientX-r.left)/r.width-.5;cursor.y=(e.clientY-r.top)/r.height-.5;},{passive:true});
+ art.addEventListener("pointerleave",()=>{cursor.x=0;cursor.y=0;});
+ document.addEventListener("visibilitychange",()=>{visible=!document.hidden;if(visible&&!reduce){start=performance.now();frame=requestAnimationFrame(render);}else cancelAnimationFrame(frame);});
+ resize();art.classList.add("webgl-ready");render(performance.now());
+})();
+
   const canvas = document.querySelector(".nexora-particle-scene");
   const context = canvas?.getContext("2d", { alpha: true });
   if (!canvas || !context || reduceMotion) return;
