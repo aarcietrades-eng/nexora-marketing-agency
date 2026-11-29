@@ -1,0 +1,57 @@
+NEXORA MARKETING AGENCY — WEBSITE BLUEPRINT
+Brand: Nexora | Tagline: Intelligence. Creativity. Growth.
+Positioning: Premium, AI-powered marketing agency. Primary message: We turn ambition into market dominance.
+Brand personality: futuristic, premium, confident, intelligent, strategic, creative, professional, trustworthy.
+
+DESIGN SYSTEM
+- Midnight black #07090D
+- Electric blue #155EEF
+- Blue highlight #4388FF
+- Silver #C0C7D1
+- Near-white #F5F7FA
+- Premium dark theme, blue accents, restrained glow, large typography, whitespace, thin borders, clean cards, responsive, keyboard-accessible, reduced-motion aware.
+
+GLOBAL NAVIGATION
+- Nexora logo/mark
+- Home, Services, About, Our Work, Industries, Contact
+- Let's Talk CTA
+- Mobile menu and responsive navigation
+
+HOMEPAGE SECTIONS
+1. NAVIGATION: brand logo, nav links, CTA, hamburger menu, sticky header recommendation.
+2. HERO: eyebrow AI-POWERED MARKETING & GROWTH; headline “We turn ambition into market dominance.”; supporting paragraph; tagline; Start a Project and Explore Our Services CTAs; abstract blue orbital graphic.
+3. CAPABILITY STRIP: AI-Powered (smarter workflows), Creative (ideas that stand out), Strategic (direction with purpose), Growth-Focused (built around outcomes).
+4. SERVICES: Social Media Marketing; Content & Creative; Marketing Strategy; Lead Generation; AI Marketing & Automation; Digital Presence. Each has icon/visual, title, description, CTA, hover/focus treatment.
+5. WHY NEXORA: AI-enhanced intelligence, creative that stands out, strategy before execution, growth with purpose.
+6. PROCESS: Discover, Strategize, Create, Launch, Optimize with descriptions and timeline/grid.
+7. PORTFOLIO: concept examples for fashion, e-commerce, hospitality/restaurant, branding, lead-generation, landing-page concepts. Clearly label as concept work, not client projects.
+8. INDUSTRIES: E-commerce & Retail; Startups & Technology; Restaurants & Hospitality; Beauty & Lifestyle; Professional Services; Local & Growing Businesses.
+9. TESTIMONIALS: keep hidden until real quotes/clients; never fabricate.
+10. FINAL CTA: Ready to build what's next?; Start a Project; Talk to Nexora.
+11. CONTACT: name, business, email, phone/WhatsApp, service selection, optional budget, project message; real destination must be configured; validation and success/error feedback.
+12. FOOTER: logo, tagline, explore links, services, connect links (only verified), privacy/terms (publish when ready), copyright, back-to-top.
+
+SITE PAGES
+Phase 1: complete homepage.
+Phase 2: Services, About, Our Work, Contact.
+Phase 3: Insights/blog and individual service pages (Social Media, Content & Creative, Strategy, Lead Generation, AI & Automation, Digital Presence).
+
+FUNCTIONAL REQUIREMENTS
+- Desktop/tablet/mobile responsive
+- Mobile menu; smooth scroll; working CTAs and links
+- Contact form validates and has configured real submission destination
+- Verified email/WhatsApp only
+- Keyboard accessible, alt text, reduced motion
+- Optimized assets and loading
+- SEO title, meta description, heading hierarchy, canonical once domain exists, Open Graph
+- No fake clients, testimonials, awards, results or guarantees
+
+ROADMAP
+1. Foundation: framework/file structure, styling, logo, navigation.
+2. Homepage: all sections and responsive components.
+3. Functionality: nav, mobile menu, CTA, form, contact details.
+4. Quality: device testing, accessibility, SEO, links, performance, truthfulness.
+5. Expansion: services/about/work/contact/insights/service detail pages.
+
+LAUNCH ORDER
+Navigation → Hero → Capabilities → Services → Why Nexora → Process → Concept Portfolio → Industries → CTA → Contact → Footer.
