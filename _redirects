@@ -1,2 +1,4 @@
 /login /login.html 200
 /dashboard /dashboard.html 200
+/dashboard.html /dashboard.html 200
+/login.html /login.html 200
