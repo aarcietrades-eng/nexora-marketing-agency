@@ -1,38 +1,37 @@
-# Nexora Marketing Agency Website
+# NEXORA Gold Scalper
 
-Official website for Nexora — AI-powered marketing agency. **Intelligence. Creativity. Growth.**
+NEXORA is being rebuilt as a gold-only MetaTrader 5 scalping platform.
 
-## Phase 1 website
-- Responsive premium dark homepage
-- Black / electric blue / silver brand styling
-- Hero, capability strip, six service cards, agency advantages and process
-- Three portfolio concept visuals clearly identified as concepts
-- Industries served, CTA, contact form layout and footer
-- Mobile navigation and reduced-motion support
-- Basic SEO and Open Graph metadata
+## Current application
+- Public product landing page at `/`.
+- Existing Supabase Auth sign-in at `/login`, restricted to active Nexora team profiles.
+- Private trading workspace at `/dashboard`.
+- Dashboard preferences for AI provider/model and risk configuration.
+- Gold-only instrument setting (`XAUUSD` / broker alias handled by the worker).
+- Demo/dry-run mode is the only mode exposed by the dashboard.
+- Trade activity is read from `public.nexora_trade_events`.
 
-## Run
-No build tool or package installation required. Open `index.html` in a browser, or use any local static web server.
+## Architecture
+The browser is a control and monitoring interface, not the MT5 trading process. A Python worker must run on a Windows PC/VPS with MetaTrader 5 installed and logged into a demo account. The worker owns broker connectivity, signal calculation, AI calls, risk checks and order execution.
 
+AI provider keys must be stored as backend environment secrets. Never paste them into the browser or store them in Supabase user preference rows. Supported provider identifiers: `openai`, `anthropic`, `xai`, `groq`, `openrouter`, `custom_openai`.
 
-## Contact form setup
-The contact form currently validates input but sending is disabled until Nexora has a verified contact email. Set `NEXORA_CONTACT_EMAIL` in `script.js` to that verified email to enable mailto-based submission. This is not a server-side form yet.
+## Supabase
+Project: `etysivmqjtlappnqxrzw`
 
+Trading tables already present:
+- `nexora_trading_settings`
+- `nexora_trade_events`
+- `nexora_ai_model_preferences`
 
-## Honesty
-Portfolio tiles are illustrative concepts, not client work. Do not add invented testimonials, clients, awards, or performance results.
+All three have RLS enabled and user-scoped policies. Existing website/team tables are retained.
 
+## Deploy
+This is a static site. Cloudflare Pages should publish the repository root, with no build command required. Routes in `_redirects` keep `/login` and `/dashboard` working.
 
-## Files
-- `index.html` — homepage content and structure
-- `styles.css` — responsive styling
-- `script.js` — navigation and form interaction
-- `docs/NEXORA_WEBSITE_BLUEPRINT.txt` — full website blueprint/specification
-
-## Internal team workspace
-- `/login` is the private email/password sign-in page; no public registration UI is provided.
-- `/dashboard` is the protected internal workspace and website inquiry inbox.
-- Team access is checked against `public.team_members`; only active owner, admin, and staff profiles can enter.
-- Staff can read inquiries. Owners and admins can update inquiry statuses under existing database RLS policies.
-- Configure Supabase Auth to disable public sign-ups and set the production site URL before provisioning team accounts.
-- Provision the initial owner securely in Supabase Auth and activate the matching `team_members` row; credentials are never stored in this repository.
+## Safety and limitations
+- Dashboard configuration does not establish an MT5 connection.
+- Demo mode is forced on when saving settings; no live execution control is exposed.
+- No profitability or win-rate claim is made.
+- Backtest, broker-specific contract validation, persistent worker heartbeat and live execution approval remain separate implementation and verification tasks.
+- The bot must be tested on historical data and a broker demo account before any live use.
