@@ -1,34 +1,33 @@
 # NEXORA Marketing Agency
 
-A premium, responsive agency website concept for NEXORA Marketing Agency.
+A premium, responsive agency website and private team workspace for NEXORA Marketing Agency.
 
 ## Included
-- Public agency landing page with responsive layouts and CSS 3D hero artwork.
-- Services for paid advertising, short-form video/reels and creative production.
-- AI Studio entry points for text-to-ad, image-to-ad and video-to-video workflows.
-- Team access screen placeholder.
-- Contact enquiry form interface.
+- Public marketing website with CSS 3D hero artwork.
+- Secure Supabase Auth team sign-in with an active team-membership check.
+- Private team studio with enquiry inbox and creative request workflow.
+- Public contact form writes to the protected `website_inquiries` table.
+- Private `agency-assets` Storage bucket for authenticated uploads.
+- Supabase Edge Function for authenticated AI ad copy and production-brief generation.
 
-## Project status
-This repository now contains the Marketing Agency frontend, replacing the unrelated NEXORA Gold Scalper site that was previously committed here.
+## Important capability boundaries
+- Text-to-ad concept generation is available when `GROQ_API_KEY` is configured.
+- Image-to-ad currently stores the uploaded image privately and creates a written creative direction; visual analysis/rendering requires a connected vision/media model.
+- Video-to-video currently creates a detailed editing/variation brief; it does not render or transform a video.
+- Never expose Supabase service-role keys or provider API keys in browser code.
 
-**Important:** The team login, AI generation modes and contact submission are frontend interfaces only. They are not connected to authentication, an AI generation provider, storage, or an enquiry database yet. Do not use the placeholder login for real accounts or claim that AI media generation is operational.
+## Configuration
+The public Supabase URL and publishable key are in `supabase-client.js`. Publishable keys are intended for browser use; row-level security remains mandatory.
 
-## Files
-- `index.html` — public agency website.
-- `styles.css` — responsive design system and CSS 3D effects.
-- `app.js` — navigation, visual interaction and form placeholder behavior.
-- `team-login.html` — team sign-in placeholder.
+Set `GROQ_API_KEY` as a Supabase Edge Function secret. Optionally set `GROQ_TEXT_MODEL` to a model available to your Groq account. Do not commit secrets.
 
-## Local preview
-Serve the repository root with any static web server. No package installation or build step is required for this frontend.
+## Routes
+- `/` — public agency website.
+- `/team-login.html` — authorised team sign-in.
+- `/studio.html` — private workspace (requires a valid session and active team profile).
 
 ## Deployment
-Configure Cloudflare Pages to deploy the repository root with no build command and output directory `/`. If using a Worker with static assets, bind the asset directory and ensure the Worker serves the asset response unchanged, preserving the original `Content-Type` and `Content-Encoding` headers.
+Cloudflare Pages is connected to the GitHub `main` branch and deploys the repository root without a build step.
 
-## Next implementation steps
-1. Connect Supabase Auth with an allow-listed team membership table and row-level security.
-2. Add protected server-side endpoints for text/image/video creative generation.
-3. Add private object storage for uploaded source assets and generated outputs.
-4. Persist enquiries securely and configure email notifications.
-5. Add environment secrets only through the hosting provider; never commit credentials.
+## Security
+All internal workspace tables use RLS and require active team membership. The creative Edge Function independently validates the Supabase user and active team profile. Uploaded assets remain in the private `agency-assets` bucket.
