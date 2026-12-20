@@ -61,7 +61,7 @@ Return: campaign angle, 3 hook options, primary ad copy, short-form script with 
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: Deno.env.get("GROQ_TEXT_MODEL") || "llama-3.3-70b-versatile", temperature: 0.7, max_tokens: 1300, messages: [{ role: "system", content: "You are a precise, ethical advertising creative strategist." }, { role: "user", content: prompt }] }),
+      body: JSON.stringify({ model: Deno.env.get("GROQ_TEXT_MODEL") || "openai/gpt-oss-20b", temperature: 0.7, max_tokens: 1300, messages: [{ role: "system", content: "You are a precise, ethical advertising creative strategist." }, { role: "user", content: prompt }] }),
     });
     const result = await response.json();
     if (!response.ok) return json({ error: "AI provider request failed", detail: result?.error?.message || "Provider unavailable" }, 502);
