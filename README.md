@@ -1,37 +1,34 @@
-# NEXORA Gold Scalper
+# NEXORA Marketing Agency
 
-NEXORA is being rebuilt as a gold-only MetaTrader 5 scalping platform.
+A premium, responsive agency website concept for NEXORA Marketing Agency.
 
-## Current application
-- Public product landing page at `/`.
-- Existing Supabase Auth sign-in at `/login`, restricted to active Nexora team profiles.
-- Private trading workspace at `/dashboard`.
-- Dashboard preferences for AI provider/model and risk configuration.
-- Gold-only instrument setting (`XAUUSD` / broker alias handled by the worker).
-- Demo/dry-run mode is the only mode exposed by the dashboard.
-- Trade activity is read from `public.nexora_trade_events`.
+## Included
+- Public agency landing page with responsive layouts and CSS 3D hero artwork.
+- Services for paid advertising, short-form video/reels and creative production.
+- AI Studio entry points for text-to-ad, image-to-ad and video-to-video workflows.
+- Team access screen placeholder.
+- Contact enquiry form interface.
 
-## Architecture
-The browser is a control and monitoring interface, not the MT5 trading process. A Python worker must run on a Windows PC/VPS with MetaTrader 5 installed and logged into a demo account. The worker owns broker connectivity, signal calculation, AI calls, risk checks and order execution.
+## Project status
+This repository now contains the Marketing Agency frontend, replacing the unrelated NEXORA Gold Scalper site that was previously committed here.
 
-AI provider keys must be stored as backend environment secrets. Never paste them into the browser or store them in Supabase user preference rows. Supported provider identifiers: `openai`, `anthropic`, `xai`, `groq`, `openrouter`, `custom_openai`.
+**Important:** The team login, AI generation modes and contact submission are frontend interfaces only. They are not connected to authentication, an AI generation provider, storage, or an enquiry database yet. Do not use the placeholder login for real accounts or claim that AI media generation is operational.
 
-## Supabase
-Project: `etysivmqjtlappnqxrzw`
+## Files
+- `index.html` — public agency website.
+- `styles.css` — responsive design system and CSS 3D effects.
+- `app.js` — navigation, visual interaction and form placeholder behavior.
+- `team-login.html` — team sign-in placeholder.
 
-Trading tables already present:
-- `nexora_trading_settings`
-- `nexora_trade_events`
-- `nexora_ai_model_preferences`
+## Local preview
+Serve the repository root with any static web server. No package installation or build step is required for this frontend.
 
-All three have RLS enabled and user-scoped policies. Existing website/team tables are retained.
+## Deployment
+Configure Cloudflare Pages to deploy the repository root with no build command and output directory `/`. If using a Worker with static assets, bind the asset directory and ensure the Worker serves the asset response unchanged, preserving the original `Content-Type` and `Content-Encoding` headers.
 
-## Deploy
-This is a static site. Cloudflare Pages should publish the repository root, with no build command required. Routes in `_redirects` keep `/login` and `/dashboard` working.
-
-## Safety and limitations
-- Dashboard configuration does not establish an MT5 connection.
-- Demo mode is forced on when saving settings; no live execution control is exposed.
-- No profitability or win-rate claim is made.
-- Backtest, broker-specific contract validation, persistent worker heartbeat and live execution approval remain separate implementation and verification tasks.
-- The bot must be tested on historical data and a broker demo account before any live use.
+## Next implementation steps
+1. Connect Supabase Auth with an allow-listed team membership table and row-level security.
+2. Add protected server-side endpoints for text/image/video creative generation.
+3. Add private object storage for uploaded source assets and generated outputs.
+4. Persist enquiries securely and configure email notifications.
+5. Add environment secrets only through the hosting provider; never commit credentials.
