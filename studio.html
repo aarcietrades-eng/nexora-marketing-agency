@@ -67,9 +67,20 @@ form.addEventListener("submit",async e=>{
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||"Generation service is not ready.");
   output.textContent=result.output||"No output returned.";
+  let generatedAssetPath=null;
+  if(result.image_base64){
+   const binary=atob(result.image_base64),bytes=new Uint8Array(binary.length);
+   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+   const imageBlob=new Blob([bytes],{type:"image/png"});
+   generatedAssetPath=currentUser.id+"/generated/"+crypto.randomUUID()+".png";
+   const {error:generatedUploadError}=await supabase.storage.from("agency-assets").upload(generatedAssetPath,imageBlob,{contentType:"image/png",upsert:false});
+   if(generatedUploadError)throw generatedUploadError;
+   const preview=document.createElement("img");preview.src=URL.createObjectURL(imageBlob);preview.alt="Generated NEXORA campaign concept";preview.style.cssText="display:block;width:100%;max-width:680px;height:auto;margin:22px auto 0;border-radius:12px;border:1px solid rgba(255,255,255,.15)";
+   output.appendChild(preview);
+  }
   status.textContent=(result.note||"Generated with Cloudflare Workers AI.")+" Saved to your workspace.";
-  await supabase.from("agency_creatives").update({status:"ready",metadata:{brand:v.brand,platform:v.platform,requested_mode:v.mode,generated_output:result.output}}).eq("id",creative.id);
-  await supabase.from("agency_generation_jobs").update({status:"completed",output_payload:{output:result.output},completed_at:new Date().toISOString()}).eq("id",job.id);
+  await supabase.from("agency_creatives").update({status:"ready",metadata:{brand:v.brand,platform:v.platform,requested_mode:v.mode,generated_output:result.output,generated_asset_path:generatedAssetPath}}).eq("id",creative.id);
+  await supabase.from("agency_generation_jobs").update({status:"completed",output_payload:{output:result.output,generated_asset_path:generatedAssetPath,generated_image:!!result.generated_image},completed_at:new Date().toISOString()}).eq("id",job.id);
  }catch(err){
   console.error("NEXORA studio:",err);status.textContent=err.message||"Unable to process this creative request.";
   output.textContent="The request has been saved where possible. Configure the AI provider key and retry.";
