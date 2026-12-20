@@ -4,12 +4,12 @@
 </style></head><body>
 <header class="nav wrap"><a class="logo" href="/">NEXORA<span>®</span></a><button id="signout" class="nav-cta" type="button">Sign out ↗</button></header>
 <main class="studio-shell"><div class="studio-top"><div><div class="eyebrow"><i></i> PRIVATE WORKSPACE</div><p id="member-label" class="studio-muted">Checking team access…</p></div><a class="quiet-link" href="/">← Public website</a></div>
-<section class="studio-panel"><div class="eyebrow"><i></i> NX / GENERATIVE WORKFLOW</div><h1>Creative <em>studio.</em></h1><p class="studio-muted">Build ad concepts, hooks, scripts and production briefs. Uploaded media is stored in a private bucket. Rendering finished image/video ads requires a connected media-generation provider.</p>
+<section class="studio-panel"><div class="eyebrow"><i></i> NX / GENERATIVE WORKFLOW</div><h1>Creative <em>studio.</em></h1><p class="studio-muted">Cloudflare Workers AI powers text ad creation and image-aware ad concepts. Image uploads are analysed privately. Video-to-video currently produces an editor-ready transformation brief; finished video rendering is not available through the selected Workers AI models.</p>
 <form id="creative-form" class="studio-form">
-<div class="row2"><label>Creative mode<select name="mode"><option value="text_to_ad">Text to ad — concept, copy and script</option><option value="image_to_ad">Image to ad — analyse source image + ad direction</option><option value="video_to_video">Video to video — create an edit/variation brief</option></select></label><label>Brand / product name<input name="brand" required maxlength="140" placeholder="Your client or product"></label></div>
+<div class="row2"><label>Creative mode<select name="mode"><option value="text_to_ad">Text to ad — concept, copy and script</option><option value="image_to_ad">Image to ad — analyse source image + ad direction</option><option value="video_to_video">Video to video — editor brief (rendering not available yet)</option></select></label><label>Brand / product name<input name="brand" required maxlength="140" placeholder="Your client or product"></label></div>
 <label>Campaign brief<textarea name="brief" required minlength="12" maxlength="5000" placeholder="Describe the product, audience, offer, tone and campaign goal…"></textarea></label>
 <div class="row2"><label>Target platform<select name="platform"><option>Instagram Reels</option><option>TikTok</option><option>Facebook / Instagram Ads</option><option>YouTube Shorts</option><option>LinkedIn</option></select></label><label>Upload source image/video<input name="asset" type="file" accept="image/*,video/mp4,video/webm,video/quicktime"></label></div>
-<div class="studio-actions"><button class="button primary" id="generate" type="submit">Create ad concept ↗</button><span class="studio-muted" id="creative-status" role="status" aria-live="polite">AI generation requires a configured provider key.</span></div>
+<div class="studio-actions"><button class="button primary" id="generate" type="submit">Create ad concept ↗</button><span class="studio-muted" id="creative-status" role="status" aria-live="polite">Cloudflare Workers AI is connected. Usage may be metered.</span></div>
 </form></section>
 <section class="studio-panel"><div class="eyebrow"><i></i> CREATIVE OUTPUT</div><h2 style="font:600 25px 'Space Grotesk'">Your generated concept</h2><div id="creative-output" class="studio-output">Your campaign concept will appear here.</div></section>
 <section class="studio-panel"><div class="eyebrow"><i></i> INCOMING ENQUIRIES</div><h2 style="font:600 25px 'Space Grotesk'">Website leads</h2><p class="studio-muted">Recent project enquiries are visible only to active team members.</p><div id="inquiries" class="studio-muted">Loading enquiries…</div></section>
@@ -51,7 +51,7 @@ form.addEventListener("submit",async e=>{
   }
   const {data:creative,error:insertError}=await supabase.from("agency_creatives").insert({
    title:v.brand+" — "+v.mode.replaceAll("_"," "),mode:v.mode==="text_to_ad"?"copy_only":v.mode==="image_to_ad"?"image_to_video":"video_to_video",
-   prompt:v.brief,provider:"groq",status:"draft",source_asset_path:assetPath,metadata:{brand:v.brand,platform:v.platform,requested_mode:v.mode}
+   prompt:v.brief,provider:"cloudflare_workers_ai",status:"draft",source_asset_path:assetPath,metadata:{brand:v.brand,platform:v.platform,requested_mode:v.mode}
   }).select("id").single();
   if(insertError)throw insertError;
   creativeId=creative.id;
@@ -63,11 +63,11 @@ form.addEventListener("submit",async e=>{
   jobId=job.id;
   status.textContent="Request saved. Sending it to the creative service…";
   const {data:sessionData}=await supabase.auth.getSession();
-  const response=await fetch("https://etysivmqjtlappnqxrzw.supabase.co/functions/v1/generate-ad",{method:"POST",headers:{Authorization:"Bearer "+sessionData.session.access_token,apikey:"sb_publishable_uphxxo5va21JPZjaM2LKrQ_jZ__eq9x","Content-Type":"application/json"},body:JSON.stringify({job_id:job.id,creative_id:creative.id,mode:v.mode,brand:v.brand,brief:v.brief,platform:v.platform,asset_path:assetPath})});
+  const response=await fetch("https://nexora-ai-studio.aarcietrades.workers.dev",{method:"POST",headers:{Authorization:"Bearer "+sessionData.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({job_id:job.id,creative_id:creative.id,mode:v.mode,brand:v.brand,brief:v.brief,platform:v.platform,asset_path:assetPath})});
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||"Generation service is not ready.");
   output.textContent=result.output||"No output returned.";
-  status.textContent="Concept generated and saved to your workspace.";
+  status.textContent=(result.note||"Generated with Cloudflare Workers AI.")+" Saved to your workspace.";
   await supabase.from("agency_creatives").update({status:"ready",metadata:{brand:v.brand,platform:v.platform,requested_mode:v.mode,generated_output:result.output}}).eq("id",creative.id);
   await supabase.from("agency_generation_jobs").update({status:"completed",output_payload:{output:result.output},completed_at:new Date().toISOString()}).eq("id",job.id);
  }catch(err){
