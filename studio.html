@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090812"><title>Creative Studio — NEXORA</title><link rel="stylesheet" href="/styles.css"><style>
+.studio-shell{max-width:1050px;margin:50px auto 90px;padding:0 22px}.studio-top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:36px}.studio-panel{background:#151220;border:1px solid rgba(255,255,255,.12);padding:clamp(20px,4vw,38px);margin-top:20px}.studio-panel h1{font:600 clamp(32px,6vw,54px)/1 'Space Grotesk';letter-spacing:-2px;margin:12px 0}.studio-form{display:grid;gap:16px}.studio-form label{display:grid;gap:8px;color:#c8c2d2;font-size:12px}.studio-form input,.studio-form textarea,.studio-form select{width:100%;background:#0f0d17;border:1px solid rgba(255,255,255,.15);padding:13px;color:white;font:inherit}.studio-form textarea{min-height:120px;resize:vertical}.studio-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:15px}.studio-output{white-space:pre-wrap;background:#0c0a12;border:1px solid rgba(168,139,255,.25);padding:20px;color:#e9e3f6;line-height:1.7;min-height:100px}.studio-muted{color:#aaa2b7;font-size:12px;line-height:1.7}.studio-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}@media(max-width:620px){.studio-form .row2{grid-template-columns:1fr}.studio-top{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+<header class="nav wrap"><a class="logo" href="/">NEXORA<span>®</span></a><button id="signout" class="nav-cta" type="button">Sign out ↗</button></header>
+<main class="studio-shell"><div class="studio-top"><div><div class="eyebrow"><i></i> PRIVATE WORKSPACE</div><p id="member-label" class="studio-muted">Checking team access…</p></div><a class="quiet-link" href="/">← Public website</a></div>
+<section class="studio-panel"><div class="eyebrow"><i></i> NX / GENERATIVE WORKFLOW</div><h1>Creative <em>studio.</em></h1><p class="studio-muted">Build ad concepts, hooks, scripts and production briefs. Uploaded media is stored in a private bucket. Rendering finished image/video ads requires a connected media-generation provider.</p>
+<form id="creative-form" class="studio-form">
+<div class="row2"><label>Creative mode<select name="mode"><option value="text_to_ad">Text to ad — concept, copy and script</option><option value="image_to_ad">Image to ad — analyse source image + ad direction</option><option value="video_to_video">Video to video — create an edit/variation brief</option></select></label><label>Brand / product name<input name="brand" required maxlength="140" placeholder="Your client or product"></label></div>
+<label>Campaign brief<textarea name="brief" required minlength="12" maxlength="5000" placeholder="Describe the product, audience, offer, tone and campaign goal…"></textarea></label>
+<div class="row2"><label>Target platform<select name="platform"><option>Instagram Reels</option><option>TikTok</option><option>Facebook / Instagram Ads</option><option>YouTube Shorts</option><option>LinkedIn</option></select></label><label>Upload source image/video<input name="asset" type="file" accept="image/*,video/mp4,video/webm,video/quicktime"></label></div>
+<div class="studio-actions"><button class="button primary" id="generate" type="submit">Create ad concept ↗</button><span class="studio-muted" id="creative-status" role="status" aria-live="polite">AI generation requires a configured provider key.</span></div>
+</form></section>
+<section class="studio-panel"><div class="eyebrow"><i></i> CREATIVE OUTPUT</div><h2 style="font:600 25px 'Space Grotesk'">Your generated concept</h2><div id="creative-output" class="studio-output">Your campaign concept will appear here.</div></section>
+<section class="studio-panel"><div class="eyebrow"><i></i> INCOMING ENQUIRIES</div><h2 style="font:600 25px 'Space Grotesk'">Website leads</h2><p class="studio-muted">Recent project enquiries are visible only to active team members.</p><div id="inquiries" class="studio-muted">Loading enquiries…</div></section>
+</main>
+<script type="module">
+import { supabase } from "/supabase-client.js";
+const status=document.querySelector("#creative-status"),output=document.querySelector("#creative-output"),form=document.querySelector("#creative-form");
+let currentUser=null,member=null;
+async function guard(){
+ const {data:{user},error}=await supabase.auth.getUser();
+ if(error||!user){location.replace("/team-login.html");return false;}
+ const {data,error:profileError}=await supabase.from("team_members").select("role,access_status").eq("user_id",user.id).maybeSingle();
+ if(profileError||!data||data.access_status!=="active"){await supabase.auth.signOut();location.replace("/team-login.html");return false;}
+ currentUser=user;member=data;document.querySelector("#member-label").textContent=user.email+" · "+data.role.toUpperCase();
+ return true;
+}
+async function loadInquiries(){
+ const box=document.querySelector("#inquiries");
+ const {data,error}=await supabase.from("website_inquiries").select("id,full_name,email,service_interest,message,created_at,status").order("created_at",{ascending:false}).limit(20);
+ if(error){box.textContent="Could not load enquiries. Check team access.";return;}
+ if(!data.length){box.textContent="No enquiries yet.";return;}
+ box.innerHTML=data.map(x=>'<article style="padding:14px 0;border-bottom:1px solid #302a3b"><b style="color:#fff">'+escapeHtml(x.full_name)+'</b> · '+escapeHtml(x.email)+'<p>'+escapeHtml(x.message)+'</p><small>'+escapeHtml(x.service_interest.replaceAll("_"," "))+' · '+new Date(x.created_at).toLocaleString()+' · '+escapeHtml(x.status)+'</small></article>').join("");
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+document.querySelector("#signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.replace("/team-login.html");});
+if(await guard())loadInquiries();
+form.addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser)return;
+ const v=Object.fromEntries(new FormData(form).entries()),file=form.elements.asset.files[0]||null,button=document.querySelector("#generate");
+ if(file&&(file.size>50*1024*1024)){status.textContent="Files must be 50 MB or smaller.";return;}
+ button.disabled=true;button.textContent="Preparing…";status.textContent="Saving your creative request…";
+ let assetPath=null;
+ try{
+  if(file){
+   const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");
+   assetPath=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await supabase.storage.from("agency-assets").upload(assetPath,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+  }
+  const {data:creative,error:insertError}=await supabase.from("agency_creatives").insert({
+   title:v.brand+" — "+v.mode.replaceAll("_"," "),mode:v.mode==="text_to_ad"?"copy_only":v.mode==="image_to_ad"?"image_to_video":"video_to_video",
+   prompt:v.brief,provider:"groq",status:"draft",source_asset_path:assetPath,metadata:{brand:v.brand,platform:v.platform,requested_mode:v.mode}
+  }).select("id").single();
+  if(insertError)throw insertError;
+  const {data:job,error:jobError}=await supabase.from("agency_generation_jobs").insert({
+   creative_id:creative.id,mode:v.mode==="text_to_ad"?"copy_only":v.mode==="image_to_ad"?"image_to_video":"video_to_video",
+   provider:"groq",status:"queued",input_payload:{brand:v.brand,brief:v.brief,platform:v.platform,requested_mode:v.mode,source_asset_path:assetPath}
+  }).select("id").single();
+  if(jobError)throw jobError;
+  status.textContent="Request saved. Sending it to the creative service…";
+  const {data:sessionData}=await supabase.auth.getSession();
+  const response=await fetch("https://etysivmqjtlappnqxrzw.supabase.co/functions/v1/generate-ad",{method:"POST",headers:{Authorization:"Bearer "+sessionData.session.access_token,apikey:"sb_publishable_uphxxo5va21JPZjaM2LKrQ_jZ__eq9x","Content-Type":"application/json"},body:JSON.stringify({job_id:job.id,creative_id:creative.id,mode:v.mode,brand:v.brand,brief:v.brief,platform:v.platform,asset_path:assetPath})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Generation service is not ready.");
+  output.textContent=result.output||"No output returned.";
+  status.textContent="Concept generated and saved to your workspace.";
+  await supabase.from("agency_creatives").update({status:"ready",metadata:{brand:v.brand,platform:v.platform,requested_mode:v.mode,generated_output:result.output}}).eq("id",creative.id);
+  await supabase.from("agency_generation_jobs").update({status:"completed",output_payload:{output:result.output},completed_at:new Date().toISOString()}).eq("id",job.id);
+ }catch(err){
+  console.error("NEXORA studio:",err);status.textContent=err.message||"Unable to process this creative request.";
+  output.textContent="The request has been saved where possible. Configure the AI provider key and retry.";
+ }finally{button.disabled=false;button.textContent="Create ad concept ↗";}
+});
+</script></body></html>
