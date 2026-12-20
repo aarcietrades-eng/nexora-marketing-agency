@@ -17,7 +17,7 @@
 <script type="module">
 import { supabase } from "/supabase-client.js";
 const status=document.querySelector("#creative-status"),output=document.querySelector("#creative-output"),form=document.querySelector("#creative-form");
-let currentUser=null,member=null;
+let currentUser=null,member=null,creativeId=null,jobId=null;
 async function guard(){
  const {data:{user},error}=await supabase.auth.getUser();
  if(error||!user){location.replace("/team-login.html");return false;}
