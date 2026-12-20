@@ -1,1 +1,31 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090812"><title>Team access — NEXORA</title><link rel="stylesheet" href="/styles.css"></head><body><header class="nav wrap"><a class="logo" href="/">NEXORA<span>®</span></a><a class="nav-cta" href="/">← Back to website</a></header><main class="wrap" style="min-height:75vh;display:grid;place-items:center"><section style="width:min(440px,100%);padding:38px;background:#151220;border:1px solid rgba(255,255,255,.12)"><div class="eyebrow"><i></i> PRIVATE TEAM ACCESS</div><h1 style="font:600 42px/.98 'Space Grotesk';letter-spacing:-2px">Welcome<br><span style="color:#a88bff">back.</span></h1><p style="color:#a7a1b4;font-size:13px;line-height:1.7">The NEXORA creative workspace is reserved for authorised team members.</p><form id="login-form" style="display:grid;gap:15px;margin-top:28px"><label style="font-size:11px">Email<input type="email" required placeholder="team@nexora.agency" style="display:block;width:100%;margin-top:8px;background:#0f0d17;border:1px solid rgba(255,255,255,.12);padding:14px;color:white"></label><label style="font-size:11px">Password<input type="password" required placeholder="Your password" style="display:block;width:100%;margin-top:8px;background:#0f0d17;border:1px solid rgba(255,255,255,.12);padding:14px;color:white"></label><button class="button primary" type="submit">Continue ↗</button><p id="login-status" style="color:#d5ff83;font-size:11px;line-height:1.6">Authentication is not connected yet. This page is a frontend placeholder and does not sign users in.</p></form></section></main><script>document.querySelector('#login-form').addEventListener('submit',e=>{e.preventDefault();document.querySelector('#login-status').textContent='Sign-in is not active: connect the agency authentication backend before using team accounts.'})</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090812"><title>Team access — NEXORA</title><link rel="stylesheet" href="/styles.css"></head>
+<body><header class="nav wrap"><a class="logo" href="/">NEXORA<span>®</span></a><a class="nav-cta" href="/">← Back to website</a></header>
+<main class="wrap" style="min-height:75vh;display:grid;place-items:center;padding-top:45px;padding-bottom:45px">
+<section style="width:min(440px,100%);padding:38px;background:#151220;border:1px solid rgba(255,255,255,.12)">
+<div class="eyebrow"><i></i> PRIVATE TEAM ACCESS</div><h1 style="font:600 42px/.98 'Space Grotesk';letter-spacing:-2px">Welcome<br><span style="color:#a88bff">back.</span></h1>
+<p style="color:#a7a1b4;font-size:13px;line-height:1.7">Sign in with an authorised NEXORA team account.</p>
+<form id="login-form" style="display:grid;gap:15px;margin-top:28px">
+<label style="font-size:11px">Email<input name="email" type="email" autocomplete="username" required placeholder="team@nexora.agency" style="display:block;width:100%;margin-top:8px;background:#0f0d17;border:1px solid rgba(255,255,255,.12);padding:14px;color:white"></label>
+<label style="font-size:11px">Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password" style="display:block;width:100%;margin-top:8px;background:#0f0d17;border:1px solid rgba(255,255,255,.12);padding:14px;color:white"></label>
+<button class="button primary" id="login-submit" type="submit">Sign in securely ↗</button><p id="login-status" role="status" aria-live="polite" style="color:#c4b7e9;font-size:11px;line-height:1.6">Access is limited to team accounts activated by a NEXORA owner.</p>
+</form></section></main>
+<script type="module">
+import { supabase } from "/supabase-client.js";
+const form=document.querySelector("#login-form"),status=document.querySelector("#login-status"),button=document.querySelector("#login-submit");
+async function verifyTeam(){
+ const {data:{user},error}=await supabase.auth.getUser();
+ if(error||!user)return false;
+ const {data:member,error:memberError}=await supabase.from("team_members").select("role,access_status").eq("user_id",user.id).maybeSingle();
+ if(memberError||!member||member.access_status!=="active"){await supabase.auth.signOut();return false;}
+ location.replace("/studio.html");return true;
+}
+verifyTeam();
+form.addEventListener("submit",async e=>{
+ e.preventDefault();button.disabled=true;button.textContent="Verifying…";status.textContent="Checking your credentials and team access…";
+ const values=Object.fromEntries(new FormData(form).entries());
+ const {error}=await supabase.auth.signInWithPassword({email:values.email.trim(),password:values.password});
+ if(error){status.textContent="Sign-in failed. Check your details or ask the owner to activate your account.";button.disabled=false;button.textContent="Sign in securely ↗";return;}
+ if(!(await verifyTeam())){status.textContent="This account is not an active NEXORA team member. Contact the owner.";button.disabled=false;button.textContent="Sign in securely ↗";}
+});
+</script></body></html>
