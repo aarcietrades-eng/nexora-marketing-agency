@@ -19,7 +19,7 @@ A premium, responsive agency website and private team workspace for NEXORA Marke
 ## Configuration
 The public Supabase URL and publishable key are in `supabase-client.js`. Publishable keys are intended for browser use; row-level security remains mandatory.
 
-Set `GROQ_API_KEY` as a Supabase Edge Function secret. Optionally set `GROQ_TEXT_MODEL` to a model available to your Groq account. Do not commit secrets.
+Set `GROQ_API_KEY` as a Supabase Edge Function secret. The default text model is `openai/gpt-oss-20b`; optionally set `GROQ_TEXT_MODEL` to another model available to your Groq account. Do not commit secrets.
 
 ## Routes
 - `/` — public agency website.
