@@ -83,7 +83,7 @@ form.addEventListener("submit",async e=>{
   await supabase.from("agency_generation_jobs").update({status:"completed",output_payload:{output:result.output,generated_asset_path:generatedAssetPath,generated_image:!!result.generated_image},completed_at:new Date().toISOString()}).eq("id",job.id);
  }catch(err){
   console.error("NEXORA studio:",err);status.textContent=err.message||"Unable to process this creative request.";
-  output.textContent="The request has been saved where possible. Configure the AI provider key and retry.";
+  output.textContent="Cloudflare Workers AI error: "+String(err.message||"Unknown generation error")+". Your request record was saved where possible; retry after resolving this error.";
   if(jobId)await supabase.from("agency_generation_jobs").update({status:"failed",error_message:String(err.message||"Generation failed").slice(0,500)}).eq("id",jobId);
   if(creativeId)await supabase.from("agency_creatives").update({status:"failed"}).eq("id",creativeId);
  }finally{button.disabled=false;button.textContent="Create ad concept ↗";}
