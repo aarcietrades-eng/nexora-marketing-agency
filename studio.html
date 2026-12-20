@@ -57,7 +57,7 @@ form.addEventListener("submit",async e=>{
   creativeId=creative.id;
   const {data:job,error:jobError}=await supabase.from("agency_generation_jobs").insert({
    creative_id:creative.id,mode:v.mode==="text_to_ad"?"copy_only":v.mode==="image_to_ad"?"image_to_video":"video_to_video",
-   provider:"groq",status:"queued",input_payload:{brand:v.brand,brief:v.brief,platform:v.platform,requested_mode:v.mode,source_asset_path:assetPath}
+   provider:"cloudflare_workers_ai",status:"queued",input_payload:{brand:v.brand,brief:v.brief,platform:v.platform,requested_mode:v.mode,source_asset_path:assetPath}
   }).select("id").single();
   if(jobError)throw jobError;
   jobId=job.id;
